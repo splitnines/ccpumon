@@ -27,6 +27,6 @@
  * If an error occurs while reading the password, the function prints an error
  * message to stderr and exits with a failure status.
  */
-extern void passwd(char *password, size_t size);
+extern int passwd(char *password, size_t size);
 
 #endif

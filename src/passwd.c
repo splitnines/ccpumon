@@ -7,17 +7,17 @@
 
 
 // Function to disable echo
-static void echo_off(struct termios *passwd_old_settings) {
+static int echo_off(struct termios *passwd_old_settings) {
 
     if (!isatty(STDIN_FILENO)) {
-        return;
+        return EXIT_FAILURE;
     }
 
     struct termios passwd_new_settings;
 
     if (tcgetattr(STDIN_FILENO, passwd_old_settings) == -1) {
         perror("tcgetattr");
-        return;
+        return EXIT_FAILURE;
     }
 
     passwd_new_settings = *passwd_old_settings;
@@ -25,25 +25,29 @@ static void echo_off(struct termios *passwd_old_settings) {
 
     if (tcsetattr(STDIN_FILENO, TCSANOW, &passwd_new_settings) == -1) {
         perror("tcsetattr");
-        return;
+        return EXIT_FAILURE;
     }
+
+    return EXIT_SUCCESS;
 }
 
 
 // Function to restore echo
-static void echo_on(const struct termios *passwd_old_settings) {
+static int echo_on(const struct termios *passwd_old_settings) {
 
     if (!isatty(STDIN_FILENO)) {
-        return;
+        return EXIT_FAILURE;
     }
 
     if (tcsetattr(STDIN_FILENO, TCSANOW, passwd_old_settings) == -1) {
         perror("tcsetattr");
     }
+
+    return EXIT_SUCCESS;
 }
 
 
-extern void passwd(char *getpasswd, size_t passwd_size) {
+extern int passwd(char *getpasswd, size_t passwd_size) {
 
     struct termios passwd_old_setting;
 
@@ -51,12 +55,15 @@ extern void passwd(char *getpasswd, size_t passwd_size) {
         fputs("Password:", stdout);
         fflush(stdout);
 
-        echo_off(&passwd_old_setting);
+        if (echo_off(&passwd_old_setting) != 0) {
+            fprintf(stderr, "echo_off() failed");
+            return EXIT_FAILURE;
+        }
 
         if (fgets(getpasswd, passwd_size, stdin) == NULL) {
             fputs("\nFailed to get getpasswd.\n", stderr);
             echo_on(&passwd_old_setting);
-            exit(EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
 
         getpasswd [strcspn(getpasswd, "\n")] = '\0';
@@ -67,10 +74,12 @@ extern void passwd(char *getpasswd, size_t passwd_size) {
 
         if (fgets(getpasswd, passwd_size, stdin) == NULL) {
             perror("Failed to get getpasswd\n");
-            exit(EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
 
         getpasswd[strcspn(getpasswd, "\n")] = '\0';
 
     }
+
+    return EXIT_SUCCESS;
 }

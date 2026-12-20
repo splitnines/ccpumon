@@ -21,12 +21,12 @@ void validate_args(SshArgs *sshargs)
 {
     if (strlen(sshargs->host) > 256) {
         fprintf(stderr, "Invalid host/IP address: input too long\n");
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 
     if (strlen(sshargs->user) > 64) {
         fprintf(stderr, "Invalid username: input too long\n");
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 }
 
@@ -69,21 +69,22 @@ int ssh_main(char *host, char *username)
     if (ssh_connect(sess) != SSH_OK) {
         fprintf(stderr, "Conneciton failed: (%s)\n", ssh_get_error(sess));
         ssh_free(sess);
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 
     const size_t max_pw_len = 66;
     char *password = malloc(max_pw_len);
     if (!password)
-        EXIT_FAILURE;
-    passwd(password, max_pw_len);
-
+        exit(EXIT_FAILURE);
+    if (passwd(password, max_pw_len) !=0) {
+        exit(EXIT_FAILURE);
+    }
 
     if (ssh_userauth_password(sess, NULL, password) != SSH_AUTH_SUCCESS) {
-        fprintf(stderr, "Authentication failed: (%s)\n", ssh_get_error(sess));
+        fprintf(stderr, "authentication failed\n");
         ssh_disconnect(sess);
         ssh_free(sess);
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 
     memset(password, 0, max_pw_len + 1);
@@ -96,7 +97,7 @@ int ssh_main(char *host, char *username)
             ssh_disconnect(sess);
             ssh_free(sess); sess = NULL;
             regfree(&prompt_re);
-            exit(1);
+            exit(EXIT_FAILURE);
         }
     }
 
