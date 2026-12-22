@@ -15,12 +15,6 @@
 #include <unistd.h>
 
 
-#define PROMPT "^([A-Za-z0-9_.-]+)(\\(config[^(]*\\))?[>#]\\s*$"
-#define KEX "diffie-hellman-group14-sha256,ecdh-sha2-nistp256"
-#define BUF_SIZE 4096
-#define PROGNAME "ccpumon"
-
-
 typedef struct {
     char *host;
     char *user;

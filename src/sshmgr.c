@@ -8,8 +8,13 @@
 #include "../include/sshmgr.h"
 #include "../include/passwd.h"
 
+constexpr char PROMPT[]   = "^([A-Za-z0-9_.-]+)(\\(config[^(]*\\))?[>#]\\s*$";
+constexpr char KEX[]      = "diffie-hellman-group14-sha256,ecdh-sha2-nistp256";
+constexpr size_t BUF_SIZE = 4096;
+constexpr char PROGNAME[] = "ccpumon";
 
 volatile sig_atomic_t stop_flag = 0;
+
 void siginthdlr(int sig)
 {
     (void)sig;
@@ -426,5 +431,5 @@ char *remove_prompt(const char *input, const char *pattern)
 
 void usage()
 {
-    fprintf(stderr, "Usage: %s <host name or IP address> <username>", PROGNAME);
+    fprintf(stderr, "Usage: %s <host name or IP address> <username>\n", PROGNAME);
 }
