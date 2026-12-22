@@ -9,7 +9,13 @@
 #include "../include/passwd.h"
 
 constexpr char PROMPT[]   = "^([A-Za-z0-9_.-]+)(\\(config[^(]*\\))?[>#]\\s*$";
-constexpr char KEX[]      = "diffie-hellman-group14-sha256,ecdh-sha2-nistp256";
+constexpr char KEX[]      = "mlkem768x25519-sha256,"
+                            "mlkem768nistp256-sha256,"
+                            "mlkem1024nistp384-sha384,"
+                            "sntrup761x25519-sha512,"
+                            "sntrup761x25519-sha512@openssh.com,"
+                            "diffie-hellman-group14-sha256,"
+                            "ecdh-sha2-nistp256";
 constexpr size_t BUF_SIZE = 4096;
 constexpr char PROGNAME[] = "ccpumon";
 
