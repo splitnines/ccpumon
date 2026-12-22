@@ -5,7 +5,6 @@
 #include <unistd.h>
 
 
-
 // Function to disable echo
 static int echo_off(struct termios *passwd_old_settings) {
 
@@ -66,7 +65,7 @@ extern int passwd(char *getpasswd, size_t passwd_size) {
             return EXIT_FAILURE;
         }
 
-        getpasswd [strcspn(getpasswd, "\n")] = '\0';
+        getpasswd[strcspn(getpasswd, "\n")] = '\0';
         echo_on(&passwd_old_setting);
         fputs("\n", stdout);
 

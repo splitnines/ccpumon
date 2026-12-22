@@ -30,37 +30,36 @@ typedef struct {
 } CommandLineArgs;
 
 
-
 // Error messages and exit/return codes
-#define ERROR_FAIL(fmt, ...)                                                    \
-    do {                                                                        \
-        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: ",            \
-                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__, \
-                __func__, __LINE__ -1 );                                        \
-        fprintf(stderr, fmt, ##__VA_ARGS__);                                    \
-        fprintf(stderr, "\n");                                                  \
-        fflush(stderr);                                                         \
-        exit(EXIT_FAILURE);                                                     \
+#define ERROR_FAIL(fmt, ...)                                                      \
+    do {                                                                          \
+        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: ",              \
+                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__,   \
+                __func__, __LINE__ -1 );                                          \
+        fprintf(stderr, fmt, ##__VA_ARGS__);                                      \
+        fprintf(stderr, "\n");                                                    \
+        fflush(stderr);                                                           \
+        exit(EXIT_FAILURE);                                                       \
     } while (0)
 
 
-#define RETURN_INT_MSG(fmt, ...)                                                \
-    do {                                                                        \
-        fprintf(stderr, fmt, ##__VA_ARGS__);                                    \
-        fprintf(stderr, "\n");                                                  \
-        fflush(stderr);                                                         \
-        return -1;                                                              \
+#define RETURN_INT_MSG(fmt, ...)                                                  \
+    do {                                                                          \
+        fprintf(stderr, fmt, ##__VA_ARGS__);                                      \
+        fprintf(stderr, "\n");                                                    \
+        fflush(stderr);                                                           \
+        return -1;                                                                \
     } while (0)
 
-#define ERROR_RETURN_NULL(fmt, ...)                                             \
-    do {                                                                        \
-        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: ",            \
-                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__, \
-                __func__, __LINE__ -1 );                                        \
-        fprintf(stderr, fmt, ##__VA_ARGS__);                                    \
-        fprintf(stderr, "\n");                                                  \
-        fflush(stderr);                                                         \
-        return NULL;                                                            \
+#define ERROR_RETURN_NULL(fmt, ...)                                               \
+    do {                                                                          \
+        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: ",              \
+                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__,   \
+                __func__, __LINE__ -1 );                                          \
+        fprintf(stderr, fmt, ##__VA_ARGS__);                                      \
+        fprintf(stderr, "\n");                                                    \
+        fflush(stderr);                                                           \
+        return NULL;                                                              \
     } while (0)
 
 #define RETURN_NULL                                                               \
@@ -71,21 +70,22 @@ typedef struct {
         return NULL;                                                              \
     } while(0)
 
-#define RETURN_VOID                                                           \
-    do {                                                                      \
-        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: return\n",  \
-                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 :         \
-                __FILE__, __func__, __LINE__ - 1);                            \
-        return;                                                               \
+#define RETURN_VOID                                                               \
+    do {                                                                          \
+        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: return\n",      \
+                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 :             \
+                __FILE__, __func__, __LINE__ - 1);                                \
+        return;                                                                   \
     } while(0)
 
-#define RETURN_INT                                                              \
-    do {                                                                        \
-        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: return -1\n", \
-                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 :           \
-                __FILE__, __func__, __LINE__);                                  \
-        return -1;                                                              \
+#define RETURN_INT                                                                \
+    do {                                                                          \
+        fprintf(stderr, "[ERROR] file %s, function %s(), line %d: return -1\n",   \
+                strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 :             \
+                __FILE__, __func__, __LINE__);                                    \
+        return -1;                                                                \
     } while(0)
+
 
 // functiion declarations
 void siginthdlr(int);

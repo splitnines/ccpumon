@@ -8,6 +8,7 @@
 #include "../include/sshmgr.h"
 #include "../include/passwd.h"
 
+
 constexpr char PROMPT[]   = "^([A-Za-z0-9_.-]+)(\\(config[^(]*\\))?[>#]\\s*$";
 constexpr char KEX[]      = "mlkem768x25519-sha256,"
                             "mlkem768nistp256-sha256,"
@@ -19,7 +20,9 @@ constexpr char KEX[]      = "mlkem768x25519-sha256,"
 constexpr size_t BUF_SIZE = 4096;
 constexpr char PROGNAME[] = "ccpumon";
 
+
 volatile sig_atomic_t stop_flag = 0;
+
 
 void siginthdlr(int sig)
 {
@@ -83,7 +86,7 @@ int ssh_main(char *host, char *username)
         exit(EXIT_FAILURE);
     }
 
-    const size_t max_pw_len = 66;
+    constexpr size_t max_pw_len = 66;
     char *password = malloc(max_pw_len);
     if (!password)
         exit(EXIT_FAILURE);
