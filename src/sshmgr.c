@@ -195,16 +195,25 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         free(tmp);
         tmp = NULL;
     }
-    /* set terminal to ~(ICANON | ECHO)
-    ** add switch to quit, pause, resume
-    ** restore terminal on break of the loop
-    */
+    /* add switch to pause, resume
+     */
 
     printf(ESC "[?1049h" ESC "[?25l" ESC "[2J" ESC "[48;5;16m");
     if (terminal_ctl_on() == 1)
         return 1;
 
     while (!stop_flag) {
+        char ch;
+
+        while (read(STDIN_FILENO, &ch, 1) == 1) {
+            switch (ch) {
+            case 'q':
+                goto cleanup;
+            default:
+                break;
+            }
+        }
+
         char *all_results = malloc(1);
         if (all_results == NULL) {
             ssh_channel_send_eof(channel);
@@ -298,6 +307,7 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         sleep(1);
     }
 
+cleanup:
     terminal_ctl_off();
     printf(ESC "[2J" ESC "[?1049l" ESC "[?25h");
     ssh_channel_send_eof(channel);
