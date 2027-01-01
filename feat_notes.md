@@ -6,5 +6,6 @@
     - [x] 1. restore terminal
 - [x] 4. Exit loop on 'q'
     - [x] 1. restore terminal
-- [ ] 5. Pause on 'p'
-- [ ] 6. Resume on 'r'
+- [x] 5. Pause on 'p'
+- [x] 6. Resume on 'r'
+- [x] 7. on-screen command menu

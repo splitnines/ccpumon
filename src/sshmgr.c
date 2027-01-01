@@ -3,6 +3,7 @@
 #include <regex.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <termios.h>
 #include <unistd.h>
@@ -163,6 +164,8 @@ void display_cpu(char *cpu_reading, char *host)
 
     printf("%shost: %s", cpu_reading, host);
     fflush(stdout);
+    printf("\n\nMenu: q Quit  p Pause  r Resume");
+    fflush(stdout);
 }
 
 int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
@@ -195,8 +198,6 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         free(tmp);
         tmp = NULL;
     }
-    /* add switch to pause, resume
-     */
 
     printf(ESC "[?1049h" ESC "[?25l" ESC "[2J" ESC "[48;5;16m");
     if (terminal_ctl_on() == 1)
