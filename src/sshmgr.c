@@ -9,13 +9,8 @@
 #include "../include/sshmgr.h"
 
 constexpr char PROMPT[] = "^([A-Za-z0-9_.-]+)(\\(config[^(]*\\))?[>#]\\s*$";
-constexpr char KEX[] = "mlkem768x25519-sha256,"
-                       "mlkem768nistp256-sha256,"
-                       "mlkem1024nistp384-sha384,"
-                       "sntrup761x25519-sha512,"
-                       "sntrup761x25519-sha512@openssh.com,"
-                       "diffie-hellman-group14-sha256,"
-                       "ecdh-sha2-nistp256";
+constexpr char KEX[] =
+    "mlkem768x25519-sha256," "mlkem768nistp256-sha256," "mlkem1024nistp384-sha384," "sntrup761x25519-sha512," "sntrup761x25519-sha512@openssh.com," "diffie-hellman-group14-sha256," "ecdh-sha2-nistp256";
 constexpr size_t BUF_SIZE = 4096;
 constexpr char PROGNAME[] = "ccpumon";
 
@@ -29,14 +24,12 @@ void siginthdlr(int sig)
 
 void validate_args(SshArgs *sshargs)
 {
-    if (strlen(sshargs->host) > 256)
-    {
+    if (strlen(sshargs->host) > 256) {
         fprintf(stderr, "Invalid host/IP address: input too long\n");
         exit(EXIT_FAILURE);
     }
 
-    if (strlen(sshargs->user) > 64)
-    {
+    if (strlen(sshargs->user) > 64) {
         fprintf(stderr, "Invalid username: input too long\n");
         exit(EXIT_FAILURE);
     }
@@ -72,8 +65,7 @@ int ssh_main(char *host, char *username)
     ssh_options_set(sess, SSH_OPTIONS_TIMEOUT, &sshargs.timeout);
     ssh_options_set(sess, SSH_OPTIONS_KEY_EXCHANGE, KEX);
 
-    if (ssh_connect(sess) != SSH_OK)
-    {
+    if (ssh_connect(sess) != SSH_OK) {
         fprintf(stderr, "Conneciton failed: (%s)\n", ssh_get_error(sess));
         ssh_free(sess);
         exit(EXIT_FAILURE);
@@ -84,13 +76,11 @@ int ssh_main(char *host, char *username)
     if (!password)
         exit(EXIT_FAILURE);
 
-    if (passwd(password, max_pw_len) != 0)
-    {
+    if (passwd(password, max_pw_len) != 0) {
         exit(EXIT_FAILURE);
     }
 
-    if (ssh_userauth_password(sess, NULL, password) != SSH_AUTH_SUCCESS)
-    {
+    if (ssh_userauth_password(sess, NULL, password) != SSH_AUTH_SUCCESS) {
         fprintf(stderr, "authentication failed\n");
         ssh_disconnect(sess);
         ssh_free(sess);
@@ -102,10 +92,8 @@ int ssh_main(char *host, char *username)
 
     regex_t prompt_re = compile_re(PROMPT);
 
-    if (sshargs.num_cmds > 0)
-    {
-        if (ssh_exec(sess, &sshargs, &prompt_re) == -1)
-        {
+    if (sshargs.num_cmds > 0) {
+        if (ssh_exec(sess, &sshargs, &prompt_re) == -1) {
             ssh_disconnect(sess);
             ssh_free(sess);
             sess = NULL;
@@ -151,12 +139,10 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
 
     char *tmp;
     size_t n = sizeof(disablepaging) / sizeof(disablepaging[0]);
-    for (size_t i = 0; i < n; i++)
-    {
+    for (size_t i = 0; i < n; i++) {
         ssh_channel_write(channel, disablepaging[i], strlen(disablepaging[i]));
         tmp = ssh_read(channel, prompt_re);
-        if (!tmp)
-        {
+        if (!tmp) {
             ssh_channel_send_eof(channel);
             ssh_channel_close(channel);
             ssh_channel_free(channel);
@@ -166,14 +152,12 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         free(tmp);
         tmp = NULL;
     }
-    while (1)
-    {
+    while (1) {
         if (stop_flag)
             break;
 
         char *all_results = malloc(1);
-        if (all_results == NULL)
-        {
+        if (all_results == NULL) {
             ssh_channel_send_eof(channel);
             ssh_channel_close(channel);
             ssh_channel_free(channel);
@@ -182,14 +166,12 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         }
         (all_results)[0] = '\0';
 
-        for (size_t i = 0; i < sshargs->num_cmds; ++i)
-        {
+        for (size_t i = 0; i < sshargs->num_cmds; ++i) {
             ssh_channel_write(channel, sshargs->cmdlist[i],
                               strlen(sshargs->cmdlist[i]));
 
             char *raw_results = ssh_read(channel, prompt_re);
-            if (raw_results == NULL)
-            {
+            if (raw_results == NULL) {
                 ssh_channel_send_eof(channel);
                 ssh_channel_close(channel);
                 ssh_channel_free(channel);
@@ -201,8 +183,7 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
             size_t add = strlen(raw_results);
 
             char *newptr = realloc(all_results, used + add + 1);
-            if (!newptr)
-            {
+            if (!newptr) {
                 free(raw_results);
                 free(all_results);
                 return -1;
@@ -210,8 +191,7 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
             all_results = newptr;
 
             char *cleaned_results = remove_prompt(raw_results, PROMPT);
-            if (!cleaned_results)
-            {
+            if (!cleaned_results) {
                 free(all_results);
                 ssh_channel_send_eof(channel);
                 ssh_channel_close(channel);
@@ -230,8 +210,7 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         ssh_channel_write(channel, "\n", 1);
 
         char *raw_final_output = ssh_read(channel, prompt_re);
-        if (!raw_final_output)
-        {
+        if (!raw_final_output) {
             free(all_results);
             ssh_channel_send_eof(channel);
             ssh_channel_close(channel);
@@ -243,14 +222,12 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         free(raw_final_output);
         raw_final_output = NULL;
 
-        if (cleaned_final_output)
-        {
+        if (cleaned_final_output) {
             size_t used = strlen(all_results);
             size_t add = strlen(cleaned_final_output);
 
             char *tmp = realloc(all_results, used + add + 1);
-            if (!tmp)
-            {
+            if (!tmp) {
                 free(all_results);
                 free(cleaned_final_output);
                 ssh_channel_send_eof(channel);
@@ -294,21 +271,17 @@ char *ssh_read(ssh_channel channel, regex_t *prompt_re)
     const int MAXIDLE = 120;
     const int TIMEOUTMS = 1000;
 
-    while (1)
-    {
-        if (stop_flag)
-        {
+    while (1) {
+        if (stop_flag) {
             if (buffer)
                 free(buffer);
             return NULL;
         }
 
-        if (totalbytes + readbytes >= bufsize)
-        {
+        if (totalbytes + readbytes >= bufsize) {
             bufsize *= 2;
             char *tmp = (char *)realloc(buffer, sizeof(char) * bufsize);
-            if (tmp == NULL)
-            {
+            if (tmp == NULL) {
                 free(buffer);
                 RETURN_NULL;
             }
@@ -320,16 +293,14 @@ char *ssh_read(ssh_channel channel, regex_t *prompt_re)
         if (nbytes == SSH_EOF)
             break;
 
-        if (nbytes == SSH_ERROR)
-        {
+        if (nbytes == SSH_ERROR) {
             free(buffer);
             buffer = NULL;
             RETURN_NULL;
         }
 
         // nbytes == 0;
-        if (nbytes == SSH_OK)
-        {
+        if (nbytes == SSH_OK) {
             if (++idlecnt > MAXIDLE)
                 break;
             continue;
@@ -363,11 +334,9 @@ void clean_output(char *all_output)
         "show process cpu history", "show clock"};
 
     size_t sz = sizeof(remove) / sizeof(remove[0]);
-    for (size_t i = 0; i < sz; i++)
-    {
+    for (size_t i = 0; i < sz; i++) {
         char *ptr;
-        while ((ptr = strstr(all_output, remove[i])) != NULL)
-        {
+        while ((ptr = strstr(all_output, remove[i])) != NULL) {
             memmove(ptr, ptr + strlen(remove[i]),
                     strlen(ptr + strlen(remove[i])) + 1);
         }
@@ -390,8 +359,7 @@ char *remove_prompt(const char *input, const char *pattern)
 
     char line[BUF_SIZE];
 
-    while (*pinput)
-    {
+    while (*pinput) {
         newline = strchr(pinput, '\n');
         size_t len = newline ? (size_t)(newline - pinput) : strlen(pinput);
 
@@ -401,15 +369,12 @@ char *remove_prompt(const char *input, const char *pattern)
         memcpy(line, pinput, len);
         line[len] = '\0';
 
-        if (strstr(line, marker) != NULL)
-        {
+        if (strstr(line, marker) != NULL) {
             size_t need = len + 1;
-            if (out_used + need + 1 > out_size)
-            {
+            if (out_used + need + 1 > out_size) {
                 size_t new_size = (out_size == 0) ? BUF_SIZE : out_size * 2;
                 char *tmp = realloc(out, new_size);
-                if (!tmp)
-                {
+                if (!tmp) {
                     free(out);
                     regfree(&regx);
                     return NULL;
@@ -427,15 +392,12 @@ char *remove_prompt(const char *input, const char *pattern)
 
         int match = regexec(&regx, line, 0, NULL, 0);
 
-        if (match == REG_NOMATCH)
-        {
+        if (match == REG_NOMATCH) {
             size_t need = len + 1;
-            if (out_used + need + 1 > out_size)
-            {
+            if (out_used + need + 1 > out_size) {
                 size_t new_size = (out_size == 0) ? BUF_SIZE : out_size * 2;
                 char *tmp = realloc(out, new_size);
-                if (!tmp)
-                {
+                if (!tmp) {
                     free(out);
                     regfree(&regx);
                     return NULL;
@@ -453,11 +415,9 @@ char *remove_prompt(const char *input, const char *pattern)
     }
     regfree(&regx);
 
-    if (out == NULL)
-    {
+    if (out == NULL) {
         out = malloc(1);
-        if (!out)
-        {
+        if (!out) {
             return NULL;
         }
         out[0] = '\0';
