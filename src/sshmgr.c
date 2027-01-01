@@ -202,17 +202,26 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
     if (terminal_ctl_on() == 1)
         return 1;
 
+    bool paused = false;
+
     while (!stop_flag) {
         char ch;
-
         while (read(STDIN_FILENO, &ch, 1) == 1) {
             switch (ch) {
             case 'q':
                 goto cleanup;
+            case 'p':
+                paused = true;
+                break;
+            case 'r':
+                paused = false;
             default:
                 break;
             }
         }
+
+        if (paused)
+            continue;
 
         char *all_results = malloc(1);
         if (all_results == NULL) {
