@@ -10,6 +10,7 @@
 #include "../include/passwd.h"
 #include "../include/sshmgr.h"
 
+#define ESC "\x1b"
 constexpr char PROMPT[] = "^([A-Za-z0-9_.-]+)(\\(config[^(]*\\))?[>#]\\s*$";
 constexpr char KEX[] = "mlkem768x25519-sha256,"
                        "mlkem768nistp256-sha256,"
@@ -199,6 +200,7 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
     ** restore terminal on break of the loop
     */
 
+    printf(ESC "[?1049h" ESC "[?25l" ESC "[2J" ESC "[48;5;16m");
     if (terminal_ctl_on() == 1)
         return 1;
 
@@ -297,6 +299,7 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
     }
 
     terminal_ctl_off();
+    printf(ESC "[2J" ESC "[?1049l" ESC "[?25h");
     ssh_channel_send_eof(channel);
     ssh_channel_close(channel);
     ssh_channel_free(channel);
