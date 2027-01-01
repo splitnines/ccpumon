@@ -7,11 +7,6 @@
 // Function to disable echo
 static int echo_off(struct termios *passwd_old_settings)
 {
-
-    if (!isatty(STDIN_FILENO)) {
-        return EXIT_FAILURE;
-    }
-
     struct termios passwd_new_settings;
 
     if (tcgetattr(STDIN_FILENO, passwd_old_settings) == -1) {
@@ -33,11 +28,6 @@ static int echo_off(struct termios *passwd_old_settings)
 // Function to restore echo
 static int echo_on(const struct termios *passwd_old_settings)
 {
-
-    if (!isatty(STDIN_FILENO)) {
-        return EXIT_FAILURE;
-    }
-
     if (tcsetattr(STDIN_FILENO, TCSANOW, passwd_old_settings) == -1) {
         perror("tcsetattr");
     }
