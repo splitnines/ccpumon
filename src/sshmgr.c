@@ -4,6 +4,8 @@
 #include <signal.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <termios.h>
+#include <unistd.h>
 
 #include "../include/passwd.h"
 #include "../include/sshmgr.h"
@@ -25,6 +27,41 @@ void siginthdlr(int sig)
 {
     (void)sig;
     stop_flag = 1;
+}
+
+static struct termios old_terminal_settings;
+
+int terminal_ctl_on()
+{
+    if (!isatty(STDIN_FILENO))
+        return false;
+
+    struct termios new_termimal_settings;
+    if (tcgetattr(STDIN_FILENO, &old_terminal_settings) == -1) {
+        perror("terminal_ctl_on() tcgetattr");
+        return -1;
+    }
+
+    new_termimal_settings = old_terminal_settings;
+    new_termimal_settings.c_lflag &= ~(ICANON | ECHO);
+    new_termimal_settings.c_cc[VMIN] = 0;
+    new_termimal_settings.c_cc[VTIME] = 0;
+
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &new_termimal_settings) == -1) {
+        perror("terminal_ctl_on() tcsetattr");
+        return -1;
+    }
+
+    return 0;
+}
+
+int terminal_ctl_off()
+{
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &old_terminal_settings) == -1) {
+        perror("terminal_ctl_off() tcsetattr");
+        return -1;
+    }
+    return 0;
 }
 
 void validate_args(SshArgs *sshargs)
@@ -158,10 +195,13 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         tmp = NULL;
     }
     /* set terminal to ~(ICANON | ECHO)
-    ** change while condition to use stop_flag
     ** add switch to quit, pause, resume
     ** restore terminal on break of the loop
     */
+
+    if (terminal_ctl_on() == 1)
+        return 1;
+
     while (!stop_flag) {
         char *all_results = malloc(1);
         if (all_results == NULL) {
@@ -256,6 +296,7 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         sleep(1);
     }
 
+    terminal_ctl_off();
     ssh_channel_send_eof(channel);
     ssh_channel_close(channel);
     ssh_channel_free(channel);

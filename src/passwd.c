@@ -37,10 +37,9 @@ static int echo_on(const struct termios *passwd_old_settings)
 
 extern int passwd(char *getpasswd, size_t passwd_size)
 {
-
-    struct termios passwd_old_setting;
-
     if (isatty(STDIN_FILENO)) {
+        struct termios passwd_old_setting;
+
         fputs("Password:", stdout);
         fflush(stdout);
 
@@ -66,6 +65,11 @@ extern int passwd(char *getpasswd, size_t passwd_size)
         }
 
         getpasswd[strcspn(getpasswd, "\n")] = '\0';
+
+        if (freopen("/dev/tty", "r", stdin) == NULL) {
+            perror("failed to reopen stdin as a tty");
+            return EXIT_FAILURE;
+        }
     }
 
     return EXIT_SUCCESS;

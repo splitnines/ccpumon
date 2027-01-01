@@ -1,11 +1,8 @@
 #ifndef SSHMGR_H
 #define SSHMGR_H
 
-#include <ctype.h>
-#include <errno.h>
 #include <libssh/libssh.h>
 #include <regex.h>
-#include <signal.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -103,5 +100,7 @@ regex_t compile_re(const char *);
 void clean_output(char *);
 char *remove_prompt(const char *, const char *);
 void usage();
+int terminal_ctl_on();
+int terminal_ctl_off();
 
 #endif
