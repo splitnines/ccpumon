@@ -157,10 +157,12 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
         free(tmp);
         tmp = NULL;
     }
-    while (1) {
-        if (stop_flag)
-            break;
-
+    /* set terminal to ~(ICANON | ECHO)
+    ** change while condition to use stop_flag
+    ** add switch to quit, pause, resume
+    ** restore terminal on break of the loop
+    */
+    while (!stop_flag) {
         char *all_results = malloc(1);
         if (all_results == NULL) {
             ssh_channel_send_eof(channel);
