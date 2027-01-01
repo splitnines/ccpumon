@@ -15,7 +15,8 @@
 #include <unistd.h>
 
 
-typedef struct {
+typedef struct 
+{
     char *host;
     char *user;
     size_t num_cmds;
@@ -24,7 +25,8 @@ typedef struct {
 } SshArgs;
 
 // Stores CLI user options
-typedef struct {
+typedef struct 
+{
     char     *host;
     char     *username;
 } CommandLineArgs;
