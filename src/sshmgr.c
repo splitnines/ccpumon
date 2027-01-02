@@ -221,8 +221,10 @@ int ssh_exec(ssh_session sess, SshArgs *sshargs, regex_t *prompt_re)
             }
         }
 
-        if (paused)
+        if (paused) {
+            sleep(1);
             continue;
+        }
 
         char *all_results = malloc(1);
         if (all_results == NULL) {
